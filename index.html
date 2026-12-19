@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoidsCore — Студия</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #05060a;
+    --bg2: #0b0d16;
+    --accent: #7c5cff;
+    --accent2: #00e5ff;
+    --text: #e7e9f0;
+    --muted: #8a8fa3;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+  canvas#stars { position: fixed; inset: 0; z-index: -2; }
+  .gradient-bg {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(600px circle at 20% 10%, rgba(124,92,255,.18), transparent 50%),
+      radial-gradient(600px circle at 80% 80%, rgba(0,229,255,.12), transparent 50%);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 18px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    backdrop-filter: blur(12px);
+    background: rgba(5,6,10,.6);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .logo {
+    font-weight: 800; font-size: 22px; letter-spacing: 1px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  nav ul { list-style: none; display: flex; gap: 32px; }
+  nav a {
+    color: var(--muted); text-decoration: none; font-size: 15px;
+    transition: color .2s;
+  }
+  nav a:hover { color: var(--text); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center; padding: 120px 20px 60px;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: clamp(48px, 10vw, 120px);
+    font-weight: 900; letter-spacing: -2px; line-height: 1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: glow 4s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { filter: drop-shadow(0 0 20px rgba(124,92,255,.3)); }
+    to   { filter: drop-shadow(0 0 40px rgba(0,229,255,.5)); }
+  }
+  .hero p.tagline {
+    margin-top: 24px; font-size: clamp(16px, 2vw, 22px);
+    color: var(--muted); max-width: 620px;
+  }
+  .cta {
+    margin-top: 40px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+  }
+  .btn {
+    padding: 14px 32px; border-radius: 999px; font-size: 15px; font-weight: 600;
+    text-decoration: none; cursor: pointer; border: none;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; box-shadow: 0 10px 30px rgba(124,92,255,.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(124,92,255,.5); }
+  .btn-ghost {
+    background: transparent; color: var(--text);
+    border: 1px solid rgba(255,255,255,.2);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* SECTIONS */
+  section { padding: 100px 40px; max-width: 1200px; margin: 0 auto; }
+  section h2 {
+    font-size: clamp(32px, 5vw, 56px); font-weight: 800;
+    margin-bottom: 16px; letter-spacing: -1px;
+  }
+  section .sub { color: var(--muted); font-size: 17px; margin-bottom: 60px; max-width: 600px; }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+  }
+  .about-card {
+    padding: 32px; border-radius: 20px;
+    background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+    border: 1px solid rgba(255,255,255,.08);
+    transition: transform .3s, border-color .3s;
+  }
+  .about-card:hover { transform: translateY(-6px); border-color: rgba(124,92,255,.5); }
+  .about-card h3 { font-size: 20px; margin-bottom: 12px; color: var(--accent2); }
+  .about-card p { color: var(--muted); font-size: 15px; }
+
+  /* SERVICES */
+  .services-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .service {
+    padding: 28px; border-radius: 20px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    position: relative; overflow: hidden;
+    transition: all .3s;
+  }
+  .service::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0; transition: opacity .3s;
+  }
+  .service:hover { background: rgba(255,255,255,.05); transform: translateY(-4px); }
+  .service:hover::before { opacity: 1; }
+  .service .num {
+    font-size: 14px; color: var(--accent); font-weight: 700;
+    letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .service h3 { font-size: 22px; margin-bottom: 10px; }
+  .service p { color: var(--muted); font-size: 15px; }
+
+  /* PORTFOLIO */
+  .portfolio-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .work {
+    aspect-ratio: 4/3; border-radius: 20px;
+    background: linear-gradient(135deg, #12131e, #1a1c2e);
+    border: 1px solid rgba(255,255,255,.07);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: var(--muted); font-size: 18px;
+    position: relative; overflow: hidden; cursor: pointer;
+    transition: transform .3s;
+  }
+  .work:hover { transform: scale(1.03); }
+  .work::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at center, rgba(124,92,255,.25), transparent 60%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .work:hover::after { opacity: 1; }
+
+  /* CONTACT */
+  .contact {
+    text-align: center;
+    padding: 120px 40px;
+    background: linear-gradient(180deg, transparent, rgba(124,92,255,.08));
+  }
+  .contact h2 { margin-bottom: 20px; }
+  .contact p { color: var(--muted); margin-bottom: 40px; font-size: 18px; }
+  .socials { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .socials a {
+    padding: 12px 24px; border-radius: 999px;
+    background: rgba(255,255,255,.05); color: var(--text);
+    text-decoration: none; border: 1px solid rgba(255,255,255,.1);
+    transition: all .2s; font-size: 14px;
+  }
+  .socials a:hover { background: var(--accent); border-color: var(--accent); }
+
+  footer {
+    text-align: center; padding: 40px; color: var(--muted); font-size: 14px;
+    border-top: 1px solid rgba(255,255,255,.06);
+  }
+
+  /* REVEAL ANIMATION */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s, transform .8s; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 640px) {
+    nav { padding: 14px 20px; }
+    nav ul { gap: 16px; }
+    nav a { font-size: 13px; }
+    section { padding: 70px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="gradient-bg"></div>
+
+<nav>
+  <div class="logo">VoidsCore</div>
+  <ul>
+    <li><a href="#about">О нас</a></li>
+    <li><a href="#services">Услуги</a></li>
+    <li><a href="#portfolio">Работы</a></li>
+    <li><a href="#contact">Контакты</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <h1>VoidsCore</h1>
+  <p class="tagline">Креативная студия, создающая цифровые миры — от концепта до релиза.</p>
+  <div class="cta">
+    <a href="#portfolio" class="btn btn-primary">Смотреть работы</a>
+    <a href="#contact" class="btn btn-ghost">Связаться</a>
+  </div>
+</section>
+
+<section id="about" class="reveal">
+  <h2>О студии</h2>
+  <p class="sub">Мы — команда дизайнеров, разработчиков и художников, объединённых идеей создания уникального цифрового опыта.</p>
+  <div class="about-grid">
+    <div class="about-card">
+      <h3>🎨 Дизайн</h3>
+      <p>Продуманный UI/UX, брендинг и визуальные системы, которые запоминаются.</p>
+    </div>
+    <div class="about-card">
+      <h3>⚡ Разработка</h3>
+      <p>Современные веб-технологии, интерактивные интерфейсы и высокая производительность.</p>
+    </div>
+    <div class="about-card">
+      <h3>🌌 Игры и 3D</h3>
+      <p>Игровые проекты, 3D-графика, анимации и всё, что оживляет идеи.</p>
+    </div>
+    <div class="about-card">
+      <h3>🚀 Запуск</h3>
+      <p>Полный цикл: от идеи и прототипа до релиза и поддержки продукта.</p>
+    </div>
+  </div>
+</section>
+
+<section id="services" class="reveal">
+  <h2>Услуги</h2>
+  <p class="sub">Что мы умеем и чем можем помочь твоему проекту.</p>
+  <div class="services-grid">
+    <div class="service">
+      <div class="num">01</div>
+      <h3>Веб-сайты и приложения</h3>
+      <p>Лендинги, корпоративные сайты, веб-приложения под ключ.</p>
+    </div>
+    <div class="service">
+      <div class="num">02</div>
+      <h3>Брендинг</h3>
+      <p>Логотипы, айдентика, гайдлайны и полный визуальный стиль.</p>
+    </div>
+    <div class="service">
+      <div class="num">03</div>
+      <h3>Игры</h3>
+      <p>Разработка инди-игр, прототипов и интерактивных проектов.</p>
+    </div>
+    <div class="service">
+      <div class="num">04</div>
+      <h3>3D и анимация</h3>
+      <p>3D-модели, моушн-дизайн и анимация для видео и веба.</p>
+    </div>
+    <div class="service">
+      <div class="num">05</div>
+      <h3>UI/UX-дизайн</h3>
+      <p>Исследования, прототипы, дизайн-системы и удобные интерфейсы.</p>
+    </div>
+    <div class="service">
+      <div class="num">06</div>
+      <h3>Консалтинг</h3>
+      <p>Поможем с идеей, архитектурой продукта и технической стратегией.</p>
+    </div>
+  </div>
+</section>
+
+<section id="portfolio" class="reveal">
+  <h2>Работы</h2>
+  <p class="sub">Некоторые из наших последних проектов.</p>
+  <div class="portfolio-grid">
+    <div class="work">Project 01</div>
+    <div class="work">Project 02</div>
+    <div class="work">Project 03</div>
+    <div class="work">Project 04</div>
+    <div class="work">Project 05</div>
+    <div class="work">Project 06</div>
+  </div>
+</section>
+
+<section id="contact" class="contact reveal">
+  <h2>Давай создадим что-то крутое</h2>
+  <p>Напиши нам — обсудим проект и найдём лучшее решение.</p>
+  <div class="socials">
+    <a href="mailto:hello@voidscore.studio">✉ hello@voidscore.studio</a>
+    <a href="https://t.me/voidscore" target="_blank">✈ Telegram</a>
+    <a href="https://discord.gg/voidscore" target="_blank">💬 Discord</a>
+    <a href="https://github.com/voidscore" target="_blank">⌨ GitHub</a>
+  </div>
+</section>
+
+<footer>© 2025 VoidsCore Studio. Все права защищены.</footer>
+
+<script>
+  // Звёздное небо
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    stars = Array.from({ length: 160 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.4 + 0.3,
+      a: Math.random() * 0.6 + 0.2,
+      s: Math.random() * 0.3 + 0.05
+    }));
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const st of stars) {
+      st.y += st.s;
+      if (st.y > canvas.height) { st.y = 0; st.x = Math.random() * canvas.width; }
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${st.a})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // Плавное появление секций
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+
+</body>
+</html>
